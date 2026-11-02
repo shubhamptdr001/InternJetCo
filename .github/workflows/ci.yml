@@ -11,6 +11,7 @@ jobs:
   test-backend:
     name: 🧪 Jest + Supertest
     runs-on: ubuntu-latest
+    environment: CI/CD
 
     services:
       mongodb:
@@ -60,6 +61,7 @@ jobs:
   build-frontend:
     name: 🏗️ Vite Build Check
     runs-on: ubuntu-latest
+    environment: CI/CD
 
     steps:
       - name: ⬇️ Checkout code
