@@ -1,28 +1,46 @@
-name: Keep Alive — Render & MongoDB Atlas
+name: Keep Alive — MongoDB Atlas
 
 on:
   schedule:
-    # Ping every 14 minutes to prevent Render free-tier sleep & Atlas M0 auto-pause
-    - cron: '*/14 * * * *'
+    # Run every 6 hours to prevent MongoDB Atlas M0 from auto-pausing due to inactivity
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
-  ping-health:
-    name: 💓 Ping Backend Health
+  ping-mongodb:
+    name: 💓 Ping MongoDB Atlas
     runs-on: ubuntu-latest
     environment: CI/CD
 
     steps:
-      - name: 💓 Ping /api/health
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: 📦 Install server dependencies
+        run: npm ci --omit=dev
+        working-directory: server
+
+      - name: 💓 Ping MongoDB Atlas
+        working-directory: server
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          if [ -z "$MONGODB_URI" ]; then
+            echo "::warning title=Missing Secret::MONGODB_URI is not set in CI/CD environment secrets."
+            exit 1
+          fi
+          node -e "import('mongoose').then(async ({ default: mongoose }) => { await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 }); await mongoose.connection.db.admin().ping(); console.log('✅ MongoDB Atlas pinged successfully'); await mongoose.disconnect(); }).catch((err) => { console.error('❌ MongoDB ping failed:', err.message); process.exit(1); });"
+
+      - name: 💓 Optional Backend Health Ping
         run: |
           API_URL="${{ secrets.VITE_API_URL }}"
-          if [ -z "$API_URL" ]; then
-            echo "::warning title=Missing Secret::VITE_API_URL is not set in CI/CD environment secrets. Skipping keep-alive ping."
-            exit 0
+          if [ -n "$API_URL" ]; then
+            curl -fsS --max-time 30 --retry 2 "${API_URL%/}/api/health" || true
           fi
-
-          HEALTH_URL="${API_URL%/}/api/health"
-          echo "Pinging $HEALTH_URL ..."
-          curl -fsS --max-time 30 --retry 2 "$HEALTH_URL"
-          echo ""
-          echo "✅ Keep-alive ping succeeded"
