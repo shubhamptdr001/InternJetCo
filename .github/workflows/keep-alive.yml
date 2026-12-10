@@ -1,0 +1,28 @@
+name: Keep Alive — Render & MongoDB Atlas
+
+on:
+  schedule:
+    # Ping every 14 minutes to prevent Render free-tier sleep & Atlas M0 auto-pause
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    name: 💓 Ping Backend Health
+    runs-on: ubuntu-latest
+    environment: CI/CD
+
+    steps:
+      - name: 💓 Ping /api/health
+        run: |
+          API_URL="${{ secrets.VITE_API_URL }}"
+          if [ -z "$API_URL" ]; then
+            echo "::warning title=Missing Secret::VITE_API_URL is not set in CI/CD environment secrets. Skipping keep-alive ping."
+            exit 0
+          fi
+
+          HEALTH_URL="${API_URL%/}/api/health"
+          echo "Pinging $HEALTH_URL ..."
+          curl -fsS --max-time 30 --retry 2 "$HEALTH_URL"
+          echo ""
+          echo "✅ Keep-alive ping succeeded"

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { Server } from 'socket.io';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -31,9 +32,20 @@ const createApp = () => {
   app.use(cookieParser());
 
   // --------------- Health Check ---------------
-  app.get('/api/health', (req, res) => {
+  app.get('/api/health', async (req, res) => {
+    let dbStatus = 'disconnected';
+    if (mongoose.connection.readyState === 1) {
+      try {
+        await mongoose.connection.db.admin().ping();
+        dbStatus = 'connected';
+      } catch (_err) {
+        dbStatus = 'error';
+      }
+    }
+
     res.json({
       status: 'ok',
+      db: dbStatus,
       message: 'InternJetCo API is running 🚀',
       timestamp: new Date().toISOString(),
     });

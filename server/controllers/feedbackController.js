@@ -33,10 +33,22 @@ export const submitFeedback = async (req, res, next) => {
     }
 
     if (
-      interview.interviewer.toString() !== req.user._id.toString() &&
-      interview.candidate.toString() !== req.user._id.toString()
+      interview.interviewer?.toString() !== req.user._id.toString() &&
+      interview.candidate?.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({ success: false, message: 'Not authorized to submit feedback for this session' });
+    }
+
+    // Ensure receiverId is the other participant of this interview
+    const participantIds = [
+      interview.interviewer?.toString(),
+      interview.candidate?.toString(),
+    ];
+    if (!participantIds.includes(receiverId.toString())) {
+      return res.status(400).json({ success: false, message: 'Receiver must be a participant in this interview session' });
+    }
+    if (receiverId.toString() === req.user._id.toString()) {
+      return res.status(400).json({ success: false, message: 'You cannot submit feedback to yourself' });
     }
 
     // Create feedback

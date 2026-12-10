@@ -59,8 +59,14 @@ export const updateProfile = createAsyncThunk(
 
 export const logoutUser = createAsyncThunk(
   'auth/logout',
-  async () => {
-    await api.post('/api/auth/logout');
+  async (_, { rejectWithValue }) => {
+    try {
+      await api.post('/api/auth/logout');
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || 'Logout failed'
+      );
+    }
   }
 );
 
@@ -114,11 +120,17 @@ const authSlice = createSlice({
       })
 
       // Load user (on app start / refresh)
+      .addCase(loadUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
       .addCase(loadUser.fulfilled, (state, action) => {
+        state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.user;
       })
       .addCase(loadUser.rejected, (state) => {
+        state.loading = false;
         state.isAuthenticated = false;
         state.user = null;
       })
@@ -132,6 +144,11 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
         state.isAuthenticated = false;
+      })
+      .addCase(logoutUser.rejected, (state, action) => {
+        state.user = null;
+        state.isAuthenticated = false;
+        state.error = action.payload;
       });
   },
 });
