@@ -1,6 +1,6 @@
 import express from 'express';
 import multer from 'multer';
-import { protect } from '../middleware/auth.js';
+import { protect, authorize } from '../middleware/auth.js';
 import { getUsers, uploadUserAvatar, deleteUserAvatar } from '../controllers/userController.js';
 
 const router = express.Router();
@@ -21,7 +21,7 @@ const avatarUpload = multer({
 // All user routes require authentication
 router.use(protect);
 
-router.get('/', getUsers);
+router.get('/', authorize('admin'), getUsers);
 router.post('/avatar', avatarUpload.single('avatar'), uploadUserAvatar);
 router.delete('/avatar', deleteUserAvatar);
 

@@ -61,12 +61,11 @@ export const uploadAvatar = (buffer, userId) => {
  * @param {string} userId
  * @param {string} mimeType
  */
-export const uploadResume = (buffer, userId, mimeType) => {
-  const isImage = mimeType.startsWith('image/');
+export const uploadResume = (buffer, userId, _mimeType) => {
   return uploadBuffer(buffer, {
     folder: 'internjetco/resumes',
     public_id: `resume_${userId}_${Date.now()}`,
-    resource_type: isImage ? 'image' : 'raw',
+    resource_type: 'auto',
   });
 };
 

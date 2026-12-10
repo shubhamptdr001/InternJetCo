@@ -18,6 +18,13 @@ export const scheduleInterview = async (req, res, next) => {
       });
     }
 
+    if (!['interviewer', 'candidate'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: "Role must be either 'interviewer' or 'candidate'",
+      });
+    }
+
     if (partnerId === req.user._id.toString()) {
       return res.status(400).json({ 
         success: false, 
@@ -95,8 +102,8 @@ export const getPeerInterview = async (req, res, next) => {
 
     // Verify user is a participant
     if (
-      interview.interviewer._id.toString() !== req.user._id.toString() &&
-      interview.candidate._id.toString() !== req.user._id.toString()
+      interview.interviewer?._id?.toString() !== req.user._id.toString() &&
+      interview.candidate?._id?.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({ success: false, message: 'Not authorized to view this interview' });
     }
@@ -186,6 +193,8 @@ export const cancelPeerInterview = async (req, res, next) => {
  */
 export const getZegoCredentials = async (req, res, next) => {
   try {
+    // Note: Kept compatible with client's generateKitTokenForTest flow;
+    // for production hardening, generate a server-side kitToken instead of returning serverSecret.
     res.json({
       success: true,
       appId: Number(process.env.ZEGOCLOUD_APP_ID),
@@ -213,8 +222,8 @@ export const getPeerInterviewByRoomId = async (req, res, next) => {
 
     // Verify user is a participant
     if (
-      interview.interviewer._id.toString() !== req.user._id.toString() &&
-      interview.candidate._id.toString() !== req.user._id.toString()
+      interview.interviewer?._id?.toString() !== req.user._id.toString() &&
+      interview.candidate?._id?.toString() !== req.user._id.toString()
     ) {
       return res.status(403).json({ success: false, message: 'Not authorized to view this room' });
     }
