@@ -1,5 +1,14 @@
+import mongoose from 'mongoose';
 import Interview from '../models/Interview.js';
 import * as gemini from '../services/geminiService.js';
+
+const validateObjectId = (id, res) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    res.status(400).json({ success: false, message: 'Invalid interview ID format' });
+    return false;
+  }
+  return true;
+};
 
 /**
  * @desc    Start a new interview session
@@ -67,6 +76,7 @@ export const startInterview = async (req, res, next) => {
  */
 export const submitAnswer = async (req, res, next) => {
   try {
+    if (!validateObjectId(req.params.id, res)) return;
     const { questionIndex, answer, timeSpent = 0 } = req.body;
     const interview = await Interview.findOne({ _id: req.params.id, user: req.user._id });
 
@@ -124,6 +134,7 @@ export const submitAnswer = async (req, res, next) => {
  */
 export const completeInterview = async (req, res, next) => {
   try {
+    if (!validateObjectId(req.params.id, res)) return;
     const { duration = 0 } = req.body;
     const interview = await Interview.findOne({ _id: req.params.id, user: req.user._id });
 
@@ -213,6 +224,7 @@ export const getInterviews = async (req, res, next) => {
  */
 export const getInterview = async (req, res, next) => {
   try {
+    if (!validateObjectId(req.params.id, res)) return;
     const interview = await Interview.findOne({ _id: req.params.id, user: req.user._id });
 
     if (!interview) {
