@@ -8,7 +8,6 @@ export const registerUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/api/auth/register', userData);
-      localStorage.setItem('token', data.token);
       return data;
     } catch (error) {
       return rejectWithValue(
@@ -23,7 +22,6 @@ export const loginUser = createAsyncThunk(
   async (credentials, { rejectWithValue }) => {
     try {
       const { data } = await api.post('/api/auth/login', credentials);
-      localStorage.setItem('token', data.token);
       return data;
     } catch (error) {
       return rejectWithValue(
@@ -40,7 +38,6 @@ export const loadUser = createAsyncThunk(
       const { data } = await api.get('/api/auth/profile');
       return data;
     } catch (error) {
-      localStorage.removeItem('token');
       return rejectWithValue('Session expired');
     }
   }
@@ -64,7 +61,6 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async () => {
     await api.post('/api/auth/logout');
-    localStorage.removeItem('token');
   }
 );
 
@@ -72,7 +68,6 @@ export const logoutUser = createAsyncThunk(
 
 const initialState = {
   user: null,
-  token: localStorage.getItem('token') || null,
   isAuthenticated: false,
   loading: false,
   error: null,
@@ -97,7 +92,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.user;
-        state.token = action.payload.token;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
@@ -113,7 +107,6 @@ const authSlice = createSlice({
         state.loading = false;
         state.isAuthenticated = true;
         state.user = action.payload.user;
-        state.token = action.payload.token;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -128,7 +121,6 @@ const authSlice = createSlice({
       .addCase(loadUser.rejected, (state) => {
         state.isAuthenticated = false;
         state.user = null;
-        state.token = null;
       })
 
       // Update profile
@@ -139,7 +131,6 @@ const authSlice = createSlice({
       // Logout
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
-        state.token = null;
         state.isAuthenticated = false;
       });
   },

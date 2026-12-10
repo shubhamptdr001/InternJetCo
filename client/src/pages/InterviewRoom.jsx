@@ -94,9 +94,6 @@ const InterviewRoom = () => {
     const socketUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
     const socket = io(socketUrl, {
       withCredentials: true,
-      auth: {
-        token: localStorage.getItem('token'),
-      },
     });
     socketRef.current = socket;
 

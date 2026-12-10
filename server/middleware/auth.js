@@ -25,7 +25,13 @@ export const protect = async (req, res, next) => {
 
   try {
     // Verify token
-    const secret = process.env.JWT_SECRET || 'fallback_test_jwt_secret_key_12345';
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return res.status(500).json({
+        success: false,
+        message: 'Server configuration error — JWT_SECRET is not set',
+      });
+    }
     const decoded = jwt.verify(token, secret);
 
     // Attach user to request (excluding password)

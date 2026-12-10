@@ -6,7 +6,10 @@ import jwt from 'jsonwebtoken';
  * @returns {string} JWT token
  */
 export const generateToken = (userId) => {
-  const secret = process.env.JWT_SECRET || 'fallback_test_jwt_secret_key_12345';
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is not defined');
+  }
   return jwt.sign({ id: userId }, secret, {
     expiresIn: process.env.JWT_EXPIRE || '7d',
   });

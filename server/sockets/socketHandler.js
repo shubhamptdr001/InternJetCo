@@ -31,7 +31,10 @@ export default (io) => {
         return next(new Error('Authentication error: No token provided'));
       }
 
-      const secret = process.env.JWT_SECRET || 'fallback_test_jwt_secret_key_12345';
+      const secret = process.env.JWT_SECRET;
+      if (!secret) {
+        return next(new Error('Authentication error: Server configuration error'));
+      }
       const decoded = jwt.verify(token, secret);
 
       const user = await User.findById(decoded.id).select('_id name');
