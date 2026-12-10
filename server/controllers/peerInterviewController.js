@@ -25,6 +25,14 @@ export const scheduleInterview = async (req, res, next) => {
       });
     }
 
+    const parsedDuration = Number(duration);
+    if (!Number.isInteger(parsedDuration) || parsedDuration <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Duration must be a positive integer (in minutes)',
+      });
+    }
+
     if (partnerId === req.user._id.toString()) {
       return res.status(400).json({ 
         success: false, 
@@ -49,7 +57,7 @@ export const scheduleInterview = async (req, res, next) => {
       interviewType,
       difficulty,
       date,
-      duration,
+      duration: parsedDuration,
       roomId,
     });
 

@@ -29,6 +29,11 @@ const peerInterviewSchema = new mongoose.Schema(
     duration: {
       type: Number, // minutes
       default: 30,
+      min: [1, 'Duration must be at least 1 minute'],
+      validate: {
+        validator: Number.isInteger,
+        message: 'Duration must be a positive integer',
+      },
     },
     status: {
       type: String,
